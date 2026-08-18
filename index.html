@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เกมสิ่งแวดล้อม 2 ระดับ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#eefaff;color:#17324d}
+header{text-align:center;padding:16px}h1{color:#176b87;font-size:clamp(28px,6vw,44px)}
+.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.nav button,.btn{padding:12px 18px;border:0;border-radius:14px;background:#dceef4;color:#176b87;font-size:18px;font-weight:bold;cursor:pointer}.nav .on,.btn{background:#176b87;color:white}
+.screen{display:none;max-width:1100px;margin:auto;padding:10px 18px 30px}.screen.on{display:block}
+.notice{text-align:center;background:#fff;padding:14px;border-radius:16px;box-shadow:0 3px 10px #0001;font-size:18px}.score{text-align:center;font-size:23px;font-weight:bold;margin:12px}.msg{text-align:center;min-height:32px;font-size:20px;font-weight:bold}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:15px 0}.trash{background:#fff;border:3px solid #d8eaf0;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;min-height:100px;touch-action:none;user-select:none}.trash.sel{border-color:#176b87}.pic{font-size:46px}.word{font-size:21px;font-weight:bold}.def{font-size:15px;color:#566}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.bin{min-height:165px;border-radius:20px;padding:10px;text-align:center;color:white;border:4px dashed white;box-shadow:0 4px 10px #0002}.bin.over{transform:scale(1.04)}.bin .icon{font-size:52px}.bin h2{margin:3px}.bin p{margin:3px}.green{background:#35a853}.yellow{background:#eac42d;color:#493900}.blue{background:#3888d8}.red{background:#e44c4c}
+.btn{display:block;margin:18px auto}
+.match{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px #0001}.words{display:flex;flex-direction:column;gap:9px}.mw{padding:12px;border:2px solid #72a9c0;border-radius:12px;font-weight:bold;cursor:grab}.definition{padding:12px;background:#fff;border-radius:12px;margin-bottom:10px}.drop{min-height:45px;border:2px dashed #9ab9a6;border-radius:10px;padding:8px;text-align:center}.drop.ok{background:#dff5e4;border-color:#3c9b5c}.drop.no{background:#fff0f0}
+.option{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:#fff;border:2px solid #d7e5ec;border-radius:12px;font-size:17px}.option.ok{background:#dff5e4}.option.no{background:#fff0f0}
+@media(max-width:700px){.items,.bins,.match{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div style="font-size:44px">♻️🌱🌍</div><h1>เกมการเรียนรู้เรื่องสิ่งแวดล้อม</h1>
+<div class="nav"><button id="nk" class="on" onclick="show('kind')">🧸 อนุบาล: แยกขยะ</button><button id="nh" onclick="show('high')">🎓 ม.ปลาย: จับคู่คำถาม</button></div></header>
+
+<section id="kind" class="screen on"><div class="notice">แตะขยะแล้วแตะถัง หรือใช้เมาส์ลากขยะไปวางในถังที่ถูกต้อง</div>
+<div class="score">คะแนน <span id="ks">0</span>/8</div><div id="km" class="msg"></div><div id="items" class="items"></div>
+<div class="bins"><div class="bin green" data-t="g"><div class="icon">🗑️</div><h2>สีเขียว</h2><p>ย่อยสลายได้</p></div><div class="bin yellow" data-t="y"><div class="icon">🗑️</div><h2>สีเหลือง</h2><p>รีไซเคิล</p></div><div class="bin blue" data-t="b"><div class="icon">🗑️</div><h2>สีฟ้า</h2><p>ทั่วไป</p></div><div class="bin red" data-t="r"><div class="icon">🗑️</div><h2>สีแดง</h2><p>อันตราย</p></div></div>
+<button class="btn" onclick="newKind()">🎲 สร้างคำถามใหม่</button></section>
+
+<section id="high" class="screen"><div class="notice">เลือกโหมดสำหรับระดับมัธยมปลาย</div>
+<div class="nav" style="margin:14px"><button id="bm" class="on" onclick="mode('match')">🔗 จับคู่คำศัพท์</button><button id="bq" onclick="mode('quiz')">🧠 แบบทดสอบ</button></div>
+<div id="match"><div class="score">คะแนน <span id="ms">0</span> | ถูก <span id="mc">0</span>/8 | ผิด <span id="mw">0</span></div><div id="mm" class="msg"></div><div class="match"><div class="panel"><h2>🔑 คำหลัก</h2><div id="words" class="words"></div></div><div class="panel"><h2>📖 คำจำกัดความ</h2><div id="defs"></div></div></div><button class="btn" onclick="newMatch()">🔄 คำถามชุดใหม่</button></div>
+<div id="quiz" style="display:none"><div class="score">คะแนน <span id="qs">0</span>/10</div><div class="panel"><h2 id="qq"></h2><div id="opts"></div></div><div id="qm" class="msg"></div><button class="btn" onclick="newQuiz()">🔄 เริ่มใหม่</button></div></section>
+
+<script>
+function show(x){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));document.getElementById(x).classList.add('on');nk.classList.toggle('on',x==='kind');nh.classList.toggle('on',x==='high')}
+function sh(a){return [...a].sort(()=>Math.random()-.5)}
+const sets=[
+[['🍌','เปลือกกล้วย','g'],['🍂','ใบไม้','g'],['🥤','ขวดพลาสติก','y'],['🥫','กระป๋อง','y'],['🧻','ทิชชูใช้แล้ว','b'],['🥢','ตะเกียบใช้แล้ว','b'],['🔋','ถ่านไฟฉาย','r'],['💡','หลอดไฟ','r']],
+[['🍎','แกนแอปเปิล','g'],['🥬','เศษผัก','g'],['📦','กล่องกระดาษ','y'],['📰','หนังสือพิมพ์','y'],['🧹','เศษฝุ่น','b'],['🧦','ถุงเท้าเก่า','b'],['🪫','แบตเตอรี่','r'],['🧴','ขวดสารเคมี','r']],
+[['🍉','เปลือกแตงโม','g'],['🥚','เปลือกไข่','g'],['🥛','ขวดแก้ว','y'],['🥫','กระป๋องเครื่องดื่ม','y'],['🛍️','ถุงพลาสติกใช้แล้ว','b'],['🧹','ไม้กวาดเก่า','b'],['🧯','กระป๋องสเปรย์','r'],['🧪','ภาชนะสารเคมี','r']],
+[['🍚','เศษข้าว','g'],['☕','กากกาแฟ','g'],['📄','กระดาษสะอาด','y'],['🧃','กล่องเครื่องดื่ม','y'],['🧽','ฟองน้ำใช้แล้ว','b'],['🪵','ไม้ใช้แล้ว','b'],['💊','ยาหมดอายุ','r'],['🔌','อุปกรณ์ไฟฟ้าเสีย','r']]
+];
+let sel=null,ks=0;
+function newKind(){ks=0;sel=null;ksEl();items.innerHTML='';sh(sets[Math.floor(Math.random()*sets.length)]).forEach(x=>{let c=document.createElement('div');c.className='trash';c.dataset.t=x[2];c.innerHTML='<div class="pic">'+x[0]+'</div><div><div class="word">'+x[1]+'</div><div class="def">เลือกถังให้ถูกต้อง</div></div>';c.onpointerdown=e=>drag(c,e);items.appendChild(c)})}
+function ksEl(){document.getElementById('ks').textContent=ks}
+function drag(c,e){sel=c;c.classList.add('sel');let mv=v=>{document.querySelectorAll('#kind .bin').forEach(b=>b.classList.remove('over'));let b=document.elementFromPoint(v.clientX,v.clientY)?.closest('.bin');if(b)b.classList.add('over')};let end=v=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',end);document.querySelectorAll('#kind .bin').forEach(b=>b.classList.remove('over'));let b=document.elementFromPoint(v.clientX,v.clientY)?.closest('.bin');if(b)put(c,b);c.classList.remove('sel');sel=null};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',end)}
+document.querySelectorAll('#kind .bin').forEach(b=>b.onclick=()=>{if(sel)put(sel,b)});
+function put(c,b){if(c.dataset.done)return;if(c.dataset.t===b.dataset.t){c.dataset.done=1;c.style.opacity=.25;c.style.pointerEvents='none';ks++;ksEl();km.textContent=ks===8?'🎉 เก่งมาก! ครบทุกข้อแล้ว':'⭐ ถูกต้อง!'}else km.textContent='😊 ลองใหม่อีกครั้ง'}
+
+const bank=[['ระบบนิเวศ','ระบบที่สิ่งมีชีวิตและสิ่งไม่มีชีวิตมีปฏิสัมพันธ์กัน'],['ความหลากหลายทางชีวภาพ','ความหลากหลายของสิ่งมีชีวิต ยีน และระบบนิเวศ'],['ภาวะโลกร้อน','การเพิ่มขึ้นของอุณหภูมิเฉลี่ยของโลกในระยะยาว'],['ก๊าซเรือนกระจก','ก๊าซที่ดูดกลืนและกักเก็บความร้อนในบรรยากาศ'],['ไมโครพลาสติก','ชิ้นส่วนพลาสติกขนาดเล็กมาก'],['การรีไซเคิล','การนำวัสดุใช้แล้วกลับมาแปรรูปเพื่อใช้ใหม่'],['ยูโทรฟิเคชัน','ภาวะที่แหล่งน้ำมีสารอาหารมากเกินไปจนสาหร่ายเพิ่มมาก'],['พลังงานหมุนเวียน','พลังงานจากธรรมชาติที่เกิดทดแทนได้'],['ห่วงโซ่อาหาร','ลำดับการถ่ายทอดพลังงานระหว่างสิ่งมีชีวิต'],['ผู้ผลิต','สิ่งมีชีวิตที่สร้างอาหารเองได้ เช่น พืช'],['ผู้บริโภค','สิ่งมีชีวิตที่ได้รับพลังงานจากการกินสิ่งมีชีวิตอื่น'],['การย่อยสลาย','กระบวนการที่จุลินทรีย์ย่อยอินทรียวัตถุ'],['มลพิษทางอากาศ','สารหรืออนุภาคที่ปนเปื้อนในอากาศ'],['ฝนกรด','ฝนที่มีความเป็นกรดสูงจากมลพิษบางชนิด'],['คาร์บอนฟุตพรินต์','ปริมาณการปล่อยก๊าซเรือนกระจกจากกิจกรรมหนึ่ง'],['การอนุรักษ์','การใช้และดูแลทรัพยากรธรรมชาติอย่างเหมาะสม']];
+let mscore=0,mc=0,mw=0;
+function newMatch(){mscore=mc=mw=0;ms.textContent=0;document.getElementById('mc').textContent=0;document.getElementById('mw').textContent=0;mm.textContent='';words.innerHTML='';defs.innerHTML='';let a=sh(bank).slice(0,8);sh(a).forEach(x=>{let e=document.createElement('div');e.className='mw';e.draggable=true;e.dataset.a=x[0];e.textContent=x[0];e.ondragstart=v=>v.dataTransfer.setData('text/plain',x[0]);words.appendChild(e)});sh(a).forEach(x=>{let r=document.createElement('div');r.className='definition';r.innerHTML='<div>'+x[1]+'</div><div class="drop" data-a="'+x[0]+'">ลากคำหลักมาวางที่นี่</div>';let d=r.querySelector('.drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');let z=e.dataTransfer.getData('text/plain');if(z===d.dataset.a){d.classList.add('ok');d.textContent='✓ '+z;mc++;mscore+=100;let w=[...document.querySelectorAll('.mw')].find(q=>q.dataset.a===z);if(w)w.style.visibility='hidden';mm.textContent='✅ ถูกต้อง!'}else{mw++;mscore=Math.max(0,mscore-20);d.classList.add('no');setTimeout(()=>d.classList.remove('no'),300);mm.textContent='❌ ลองใหม่'}ms.textContent=mscore;document.getElementById('mc').textContent=mc;document.getElementById('mw').textContent=mw;if(mc===8)mm.textContent='🎉 ครบ 8 ข้อ!'};defs.appendChild(r)})}
+const qs=[['ถ้าผู้ล่าลดลงมาก เหยื่อมีแนวโน้มอย่างไร?',['เพิ่มขึ้น','ลดลงทันทีเป็นศูนย์','ไม่เปลี่ยนแน่นอน','สูญพันธุ์ทันที'],0],['ยูโทรฟิเคชันเกิดจากอะไร?',['สารอาหารในน้ำมากเกินไป','น้ำแข็งละลายทั้งหมด','ออกซิเจนเพิ่มมาก','ฝนหยุดตก'],0],['ข้อใดเป็นพลังงานหมุนเวียน?',['แสงอาทิตย์','ถ่านหิน','น้ำมันดิบ','ก๊าซธรรมชาติ'],0],['ไมโครพลาสติกน่ากังวลเพราะอะไร?',['แพร่ในระบบนิเวศได้','ทำให้น้ำเดือดทันที','เป็นอาหารของพืชทุกชนิด','หายไปในไม่กี่วินาที'],0],['คาร์บอนฟุตพรินต์คืออะไร?',['ปริมาณการปล่อยก๊าซเรือนกระจกจากกิจกรรมหนึ่ง','จำนวนต้นไม้','ปริมาณฝน','ปริมาณออกซิเจน'],0],['ผู้ผลิตมีบทบาทใด?',['สร้างอาหารและนำพลังงานเข้าสู่ระบบนิเวศ','ล่าสัตว์','ย่อยขยะทั้งหมด','ทำให้อุณหภูมิลดลง'],0],['การรีไซเคิลช่วยอะไร?',['ลดการใช้วัตถุดิบใหม่','ทำให้ขยะทุกชนิดหาย','เพิ่มการใช้ทรัพยากร','ทำให้มลพิษเป็นศูนย์'],0],['ฝนกรดเกี่ยวข้องกับอะไร?',['มลพิษบางชนิดจากการเผาไหม้','เสียง','แสง','ขยะอินทรีย์'],0],['การอนุรักษ์ที่เหมาะสมคือ?',['ใช้ทรัพยากรอย่างคุ้มค่า','ใช้ให้มากที่สุด','ทิ้งลงน้ำ','เผาทุกอย่าง'],0],['ความหลากหลายทางชีวภาพหมายถึงอะไร?',['ความหลากหลายของสิ่งมีชีวิต ยีน และระบบนิเวศ','จำนวนคนในเมือง','ปริมาณน้ำฝน','อุณหภูมิเท่านั้น'],0]];
+let qi=0,qscore=0,qo=[];
+function newQuiz(){qi=0;qscore=0;qo=sh(qs);qsEl();showQ()}
+function qsEl(){document.getElementById('qs').textContent=qscore}
+function showQ(){if(qi>=10){qq.textContent='🎉 ทำครบ 10 ข้อแล้ว!';opts.innerHTML='';qm.textContent='คะแนน '+qscore+'/10';return}let q=qo[qi];qq.textContent='ข้อ '+(qi+1)+'. '+q[0];opts.innerHTML='';qm.textContent='';sh(q[1]).forEach(t=>{let b=document.createElement('button');b.className='option';b.textContent=t;b.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.disabled=true);if(t===q[1][q[2]]){b.classList.add('ok');qscore++;qm.textContent='✅ ถูกต้อง!'}else{b.classList.add('no');qm.textContent='❌ คำตอบคือ '+q[1][q[2]]}qsEl();setTimeout(()=>{qi++;showQ()},800)};opts.appendChild(b)})}
+function mode(x){match.style.display=x==='match'?'block':'none';quiz.style.display=x==='quiz'?'block':'none';bm.classList.toggle('on',x==='match');bq.classList.toggle('on',x==='quiz')}
+newKind();newMatch();newQuiz();
+</script>
+</body></html>
